@@ -16,6 +16,7 @@ title; overrides tab when non-empty) and `port` (default 9551; one window per
 port — use list_windows to discover them). Tools return the raw JSON-RPC
 result object (or {"error": ...} on failure).
 """
+import time
 from typing import Any, Optional
 
 from mcp.server.fastmcp import FastMCP
@@ -53,11 +54,12 @@ def send_text(text: str, newline: bool = False, tab: int = -1,
     Works even when the window is inactive / unfocused / in the background.
     Set newline=True to append a carriage return (submit the current line).
     """
-    # text と \r を別 RPC で送る。同一バッチ末尾の \r は readline が Enter と
-    # 認識しないため、必ず分離して送信する (Windows Terminal SendInput の制約)。
     if text:
         _call("send_text", {"text": text}, tab, tab_name, port)
-    return _call("send_text", {"text": "\r"}, tab, tab_name, port)
+    if newline:
+        time.sleep(0.05)
+        return _call("send_text", {"text": "\r"}, tab, tab_name, port)
+    return "ok"
 
 
 @mcp.tool()

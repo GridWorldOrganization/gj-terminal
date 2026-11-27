@@ -71,7 +71,21 @@ namespace winrt::TerminalApp::implementation
             // thread may be blocked in _RunOnUI waiting for a CoreDispatcher callback
             // that the UI thread can't process while it's in join(). Detach instead —
             // the thread will observe _stop and exit within ~250 ms.
-            if (_dispatcher && _dispatcher.HasThreadAccess())
+            // HasThreadAccess() is a WinRT call that can throw hresult_error when the
+            // dispatcher is already disconnected (e.g. at shutdown). Narrow the catch to
+            // hresult_error so unrelated bugs are not swallowed; on that error fall through
+            // to join() — _stop=true makes the background thread leave its select() loop
+            // within one poll interval (~200 ms timeout in _Run()), so join() returns promptly.
+            bool onUiThread = false;
+            try
+            {
+                onUiThread = _dispatcher && _dispatcher.HasThreadAccess();
+            }
+            catch (winrt::hresult_error const&)
+            {
+                // disconnected dispatcher — fall through to join()
+            }
+            if (onUiThread)
             {
                 _thread.detach();
             }

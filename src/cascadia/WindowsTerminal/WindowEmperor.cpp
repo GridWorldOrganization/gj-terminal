@@ -526,7 +526,7 @@ void WindowEmperor::HandleCommandlineArgs(int nCmdShow)
             uint32_t startIdx = 0;
             for (const auto layout : layouts)
             {
-                hstring args[] = { L"wt", L"-w", L"new", L"-s", winrt::to_hstring(startIdx) };
+                hstring args[] = { L"gjwt", L"-w", L"new", L"-s", winrt::to_hstring(startIdx) };
                 _dispatchCommandlineCommon(args, cwd, env, showCmd);
                 startIdx += 1;
             }
@@ -1504,7 +1504,7 @@ void WindowEmperor::_hotkeyPressed(const long hotkeyIndex)
         return;
     }
 
-    hstring argv[] = { L"wt", L"-w", summonArgs.Name() };
+    hstring argv[] = { L"gjwt", L"-w", summonArgs.Name() };
     if (argv[2].empty())
     {
         argv[2] = L"new";

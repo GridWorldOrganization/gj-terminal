@@ -417,6 +417,7 @@ namespace winrt::TerminalApp::implementation
         HWND HostingHwnd() const noexcept;
         void ApiNewTab();
         void ApiCloseTabAtIndex(int index);
+        void ApiFocusTabAtIndex(int index);
     private:
         std::optional<uint32_t> _GetFocusedTabIndex() const noexcept;
         std::optional<uint32_t> _GetTabIndex(const TerminalApp::Tab& tab) const noexcept;

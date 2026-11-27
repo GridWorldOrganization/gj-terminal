@@ -12,6 +12,24 @@ DEFAULT_PORT = 9551
 DEFAULT_TIMEOUT = 5.0
 
 
+def resolve_port_for_tab(tab_name: str, host: str = DEFAULT_HOST,
+                         start: int = DEFAULT_PORT, count: int = 16,
+                         timeout: float = 0.3) -> int:
+    """Scan ports [start, start+count) and return the first port whose window
+    contains a tab matching tab_name. First match wins (先着優先).
+    Falls back to start (DEFAULT_PORT) if not found.
+    """
+    for port in range(start, start + count):
+        try:
+            resp = rpc("list_tabs", {}, host=host, port=port, timeout=timeout)
+            tabs = resp.get("result", {}).get("tabs", [])
+            if any(t.get("title") == tab_name for t in tabs):
+                return port
+        except Exception:
+            continue
+    return start
+
+
 def rpc(method: str, params: dict, host: str = DEFAULT_HOST,
         port: int = DEFAULT_PORT, timeout: float = DEFAULT_TIMEOUT) -> dict:
     """Send one JSON-RPC line, read one JSON-RPC line back, close."""

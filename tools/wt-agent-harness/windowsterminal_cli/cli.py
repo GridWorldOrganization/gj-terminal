@@ -221,6 +221,28 @@ def cmd_close_tab(ctx, index):
     _emit(resp, ctx.obj["json"])
 
 
+@main.command("focus-tab")
+@click.pass_context
+def cmd_focus_tab(ctx):
+    """Switch active tab to --tab N or --tab-name NAME.
+
+    Does not raise the window to foreground. Use focus-window after if needed.
+    """
+    resp = _rpc(ctx, "focus_tab", {})
+    _emit(resp, ctx.obj["json"])
+
+
+@main.command("focus-window")
+@click.pass_context
+def cmd_focus_window(ctx):
+    """Bring the gj-terminal window to foreground (raise + activate).
+
+    Uses internal SummonWindow path (virtual-desktop aware, AttachThreadInput).
+    """
+    resp = rpc("focus_window", {}, ctx.obj["host"], ctx.obj["port"])
+    _emit(resp, ctx.obj["json"])
+
+
 @main.command("window-action")
 @click.argument("action",
                 type=click.Choice(["maximize", "minimize", "restore", "normal"]))

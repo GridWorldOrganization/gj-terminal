@@ -327,6 +327,13 @@ namespace winrt::TerminalApp::implementation
                         self->RenameTabAtIndex(idx, winrt::to_hstring(title));
                     }
                 };
+                auto focusTabFn = [weakThis = get_weak()](int idx) {
+                    if (auto self = weakThis.get()) self->ApiFocusTabAtIndex(idx);
+                };
+                auto summonFn = [weakThis = get_weak()]() {
+                    if (auto self = weakThis.get())
+                        self->SummonWindowRequested.raise(nullptr, nullptr);
+                };
                 _apiServer = std::make_unique<ApiServer>(Dispatcher(),
                                                         std::move(getter),
                                                         std::move(setBar),
@@ -336,7 +343,9 @@ namespace winrt::TerminalApp::implementation
                                                         std::move(hwndFn),
                                                         std::move(tabColorFn),
                                                         std::move(titleResolverFn),
-                                                        std::move(renameFn));
+                                                        std::move(renameFn),
+                                                        std::move(focusTabFn),
+                                                        std::move(summonFn));
                 _apiServer->Start(9551);
             }
             CATCH_LOG()
@@ -391,6 +400,19 @@ namespace winrt::TerminalApp::implementation
         {
             auto tab = _tabs.GetAt(index);
             _RemoveTab(tab);
+        }
+        CATCH_LOG()
+    }
+
+    void TerminalPage::ApiFocusTabAtIndex(int index)
+    {
+        if (!_tabs || index < 0 || index >= static_cast<int>(_tabs.Size()))
+        {
+            return;
+        }
+        try
+        {
+            _SelectTab(static_cast<uint32_t>(index));
         }
         CATCH_LOG()
     }

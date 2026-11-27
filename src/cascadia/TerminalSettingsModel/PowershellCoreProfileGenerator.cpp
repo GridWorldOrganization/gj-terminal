@@ -22,7 +22,10 @@ static constexpr std::wstring_view PWSH_EXE{ L"pwsh.exe" };
 static constexpr std::wstring_view POWERSHELL_ICON{ L"ms-appx:///ProfileIcons/pwsh.png" };
 static constexpr std::wstring_view POWERSHELL_PREVIEW_ICON{ L"ms-appx:///ProfileIcons/pwsh-preview.png" };
 static constexpr std::wstring_view GENERATOR_POWERSHELL_ICON{ L"ms-appx:///ProfileGeneratorIcons/PowerShell.png" };
-static constexpr std::wstring_view POWERSHELL_PREFERRED_PROFILE_NAME{ L"PowerShell" };
+// GJ BRANDING: The preferred (algorithmically best) PowerShell profile is branded "gj-PowerShell".
+// Do NOT change this back to "PowerShell" — it distinguishes GJ Terminal from stock Windows Terminal
+// and is tracked in git. If you need to update the name, change it here and rebuild.
+static constexpr std::wstring_view POWERSHELL_PREFERRED_PROFILE_NAME{ L"gj-PowerShell" };
 
 namespace
 {
